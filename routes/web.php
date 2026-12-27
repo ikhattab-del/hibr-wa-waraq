@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\ServiceController;
+use App\Http\Controllers\UserController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', function () {
@@ -30,4 +31,10 @@ Route::middleware(['auth'])->group(function () {
 // إدارة الخدمات CRUD (للأدمن والبنات في الفريق)
 Route::middleware(['auth', 'role:admin,staff'])->group(function () {
     Route::resource('services', ServiceController::class)->except(['index', 'show']);
+});
+
+// إدارة المستخدمين والزبائن (للأدمن فقط)
+Route::middleware(['auth', 'role:admin'])->group(function () {
+    Route::get('/users', [UserController::class, 'index'])->name('users.index');
+    Route::patch('/users/{user}/role', [UserController::class, 'updateRole'])->name('users.updateRole');
 });
